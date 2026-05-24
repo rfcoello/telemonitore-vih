@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: thvih-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: rootpassword
+      POSTGRES_DB: telemonitoreodb
+    ports:
+      - "5432:5432"
+    volumes:
+      - /home/rey/.thvih-db:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - thvih-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: thvih-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - /media/rey/Datos/THVIH/docker-data/redis:/data
+    networks:
+      - thvih-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: thvih-rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: user
+      RABBITMQ_DEFAULT_PASS: password
+    ports:
+      - "5672:5672"
+      - "15672:15672" # Interfaz de administración web
+    volumes:
+      - /media/rey/Datos/THVIH/docker-data/rabbitmq:/var/lib/rabbitmq
+    networks:
+      - thvih-network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: thvih-pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - thvih-network
+    depends_on:
+      - postgres
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: thvih-portainer
+    restart: always
+    ports:
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /media/rey/Datos/THVIH/docker-data/portainer:/data
+    networks:
+      - thvih-network
+
+networks:
+  thvih-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  pgadmin_data:
