@@ -16,9 +16,9 @@ jobs:
       postgres:
         image: postgres:15
         env:
-          POSTGRES_USER: thvih_user
-          POSTGRES_PASSWORD: secretpassword
-          POSTGRES_DB: thvih_db
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: rootpassword
+          POSTGRES_DB: telemonitoreodb
         ports:
           - 5432:5432
         options: >-
@@ -50,6 +50,8 @@ jobs:
 
       - name: Build and Test ms-auth
         working-directory: ./ms-auth
+        env:
+          SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
         run: ./gradlew build
 
       - name: Build and Test api-gateway
