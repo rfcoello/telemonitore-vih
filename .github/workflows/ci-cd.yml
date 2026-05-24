@@ -1,0 +1,36 @@
+name: CI/CD Pipeline - Telemonitoreo VIH
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    name: Build & Test Microservices
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for Gradle wrappers
+        run: |
+          chmod +x ms-auth/gradlew
+          chmod +x api-gateway/gradlew
+
+      - name: Build and Test ms-auth
+        working-directory: ./ms-auth
+        run: ./gradlew build
+
+      - name: Build and Test api-gateway
+        working-directory: ./api-gateway
+        run: ./gradlew build
