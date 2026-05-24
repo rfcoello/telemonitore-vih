@@ -11,6 +11,27 @@ jobs:
     name: Build & Test Microservices
     runs-on: ubuntu-latest
 
+    # Levantar bases de datos temporales en la nube para que las pruebas pasen
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: thvih_user
+          POSTGRES_PASSWORD: secretpassword
+          POSTGRES_DB: thvih_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
