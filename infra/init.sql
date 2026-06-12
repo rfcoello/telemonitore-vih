@@ -94,20 +94,13 @@ CREATE TABLE alertas_riesgo (
     mensaje TEXT NOT NULL
 );
 
--- 1. Insertar roles por defecto
-INSERT INTO roles (nombre) VALUES ('ADMIN'), ('MEDICO'), ('PACIENTE');
+-- Insertar roles por defecto
+INSERT INTO roles (id, nombre) VALUES (1, 'ADMIN'), (2, 'MEDICO'), (3, 'PACIENTE') ON CONFLICT DO NOTHING;
 
--- 2. Insertar usuarios (El password_hash es 'password123' encriptado con BCrypt)
--- Hash: $2a$10$w8.1Uu1A3k98yX4OQ8O3Q.r75N6mUvR1qUu0z1eY7hI.tYmN9/Oti
+-- Insertar usuarios semilla (La contraseña de todos es: password123)
+-- El hash corresponde a password123 encriptado con BCrypt
 INSERT INTO usuarios (username, password_hash, rol_id) VALUES 
-('admin', '$2a$10$w8.1Uu1A3k98yX4OQ8O3Q.r75N6mUvR1qUu0z1eY7hI.tYmN9/Oti', (SELECT id FROM roles WHERE nombre = 'ADMIN')),
-('medico1', '$2a$10$w8.1Uu1A3k98yX4OQ8O3Q.r75N6mUvR1qUu0z1eY7hI.tYmN9/Oti', (SELECT id FROM roles WHERE nombre = 'MEDICO')),
-('paciente1', '$2a$10$w8.1Uu1A3k98yX4OQ8O3Q.r75N6mUvR1qUu0z1eY7hI.tYmN9/Oti', (SELECT id FROM roles WHERE nombre = 'PACIENTE'));
-
--- 3. Insertar perfil del médico
-INSERT INTO medicos (usuario_id, nombre_completo, cedula_profesional, especialidad) VALUES
-((SELECT id FROM usuarios WHERE username = 'medico1'), 'Dr. Juan Pérez', 'CED-12345', 'Infectología');
-
--- 4. Insertar perfil del paciente (asignado al médico anterior)
-INSERT INTO pacientes (usuario_id, medico_id, nombre_completo, nss, fecha_diagnostico, estado_tratamiento) VALUES
-((SELECT id FROM usuarios WHERE username = 'paciente1'), (SELECT id FROM medicos WHERE cedula_profesional = 'CED-12345'), 'Carlos Gómez', 'NSS-987654321', '2024-01-15', 'ACTIVO');
+('admin', '$2a$10$XURPShQNCsLjp1ESc2laoO49BPZBG.H9F8sH6GQJgZ0qN1l0m.Z3G', 1),
+('medico1', '$2a$10$XURPShQNCsLjp1ESc2laoO49BPZBG.H9F8sH6GQJgZ0qN1l0m.Z3G', 2),
+('paciente1', '$2a$10$XURPShQNCsLjp1ESc2laoO49BPZBG.H9F8sH6GQJgZ0qN1l0m.Z3G', 3)
+ON CONFLICT DO NOTHING;

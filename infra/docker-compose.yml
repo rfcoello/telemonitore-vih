@@ -38,8 +38,8 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672" # Interfaz de administración web
-    volumes:
-      - /media/rey/Datos/THVIH/docker-data/rabbitmq:/var/lib/rabbitmq
+    # volumes:
+    #   - /media/rey/Datos/THVIH/docker-data/rabbitmq:/var/lib/rabbitmq
     networks:
       - thvih-network
 
